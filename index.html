@@ -2,22 +2,46 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Corridas" />
   <title>Resultados de Corrida</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-hover: #273549;
-      --border: #334155;
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-hover: #1b2742;
+      --border: #253352;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #f97316;
       --accent-soft: rgba(249, 115, 22, 0.14);
+      --gold: #eab308;
+      --gold-soft: rgba(234, 179, 8, 0.15);
       --green: #22c55e;
       --green-soft: rgba(34, 197, 94, 0.14);
       --blue: #38bdf8;
       --blue-soft: rgba(56, 189, 248, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    body.light {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #ea580c;
+      --accent-soft: rgba(234, 88, 12, 0.1);
+      --gold: #ca8a04;
+      --gold-soft: rgba(202, 138, 4, 0.12);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.1);
+      --blue: #0284c7;
+      --blue-soft: rgba(2, 132, 199, 0.1);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,544 +52,34 @@
       color: var(--text);
       line-height: 1.5;
       padding: 24px 16px 64px;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
-    .container { max-width: 980px; margin: 0 auto; }
+    .container { max-width: 1000px; margin: 0 auto; }
 
     header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 20px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    header h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
-    header h1 span { color: var(--accent); }
-    header p { color: var(--muted); font-size: 0.92rem; }
-
-    .stats-summary {
-      font-size: 0.85rem;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
       margin-bottom: 24px;
     }
 
-    .tab-btn {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 9px 18px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    header h1 { font-size: 1.85rem; font-weight: 800; letter-spacing: -0.03em; }
+    header h1 span { color: var(--accent); }
+    header p { color: var(--muted); font-size: 0.9rem; }
 
-    .tab-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .section-title {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 12px;
-      font-weight: 700;
-    }
-
-    .pr-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 32px;
-    }
-
-    .pr-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
+    .header-actions {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .pr-badge {
-      display: inline-block;
-      align-self: flex-start;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 0.78rem;
-      padding: 2px 8px;
-      border-radius: 6px;
-      margin-bottom: 4px;
-    }
-
-    .pr-time { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .pr-meta { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 10px;
     }
 
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .filter-btn {
+    .theme-btn {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-    .search-input {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      min-width: 220px;
-      outline: none;
-    }
-
-    .race-list { display: flex; flex-direction: column; gap: 10px; }
-
-    .race-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 12px;
-      align-items: center;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .race-card.no-click { cursor: default; }
-    .race-card:hover { background: var(--surface-hover); border-color: var(--accent); }
-
-    .race-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
-    .dist-pill { background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
-    .status-pill { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
-    .status-inscrito { background: var(--green-soft); color: var(--green); }
-    .status-planejada { background: var(--blue-soft); color: var(--blue); }
-
-    .race-date { color: var(--muted); font-size: 0.82rem; }
-    .race-name { font-size: 1.05rem; font-weight: 700; }
-    .race-city { color: var(--muted); font-size: 0.84rem; }
-
-    .race-right { text-align: right; }
-    .race-time { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
-    .race-pace { font-size: 0.8rem; color: var(--green); font-weight: 600; }
-    .countdown { font-size: 0.92rem; font-weight: 700; color: var(--accent); }
-
-    .status-box {
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-      padding: 32px 16px;
-      text-align: center;
-      color: var(--muted);
-    }
-
-    .hidden { display: none; }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      max-width: 520px; width: 100%; padding: 24px; position: relative; max-height: 90vh; overflow-y: auto;
-    }
-    .modal-close { position: absolute; top: 16px; right: 16px; background: transparent; border: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; }
-    .modal h2 { font-size: 1.3rem; margin-bottom: 4px; padding-right: 28px; }
-    .modal-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
-    .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
-    .detail-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-    .detail-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .detail-value { font-size: 0.98rem; font-weight: 700; margin-top: 2px; }
-    .modal-notes { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 0.88rem; margin-bottom: 16px; }
-    .modal-links { display: flex; gap: 10px; flex-wrap: wrap; }
-    .btn-link { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 8px 14px; border-radius: 8px; }
-    .btn-link.secondary { background: var(--bg); border: 1px solid var(--border); color: var(--text); }
-
-    @media (max-width: 560px) {
-      .race-card { grid-template-columns: 1fr; }
-      .race-right { text-align: left; display: flex; align-items: baseline; gap: 12px; }
-      .search-input { width: 100%; }
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Minhas <span>Corridas</span></h1>
-        <p>Resultados oficiais, recordes pessoais e calendário de provas</p>
-      </div>
-      <div class="stats-summary" id="summary">Carregando...</div>
-    </header>
-
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="resultados">Resultados</button>
-      <button class="tab-btn" data-tab="calendario">Calendário</button>
-    </div>
-
-    <!-- ABA RESULTADOS -->
-    <section id="tab-resultados">
-      <div class="section-title">Recordes Pessoais (PRs)</div>
-      <div class="pr-grid" id="pr-grid"></div>
-
-      <div class="controls">
-        <div class="filters" id="filters-resultados">
-          <button class="filter-btn active" data-dist="TODAS">Todas</button>
-          <button class="filter-btn" data-dist="5K">5K</button>
-          <button class="filter-btn" data-dist="10K">10K</button>
-          <button class="filter-btn" data-dist="21K">21K</button>
-          <button class="filter-btn" data-dist="42K">42K</button>
-        </div>
-        <input type="text" id="search" class="search-input" placeholder="Buscar prova ou cidade..." />
-      </div>
-
-      <div class="race-list" id="race-list">
-        <div class="status-box">Buscando resultados na planilha...</div>
-      </div>
-    </section>
-
-    <!-- ABA CALENDÁRIO -->
-    <section id="tab-calendario" class="hidden">
-      <div class="controls">
-        <div class="filters" id="filters-calendario">
-          <button class="filter-btn active" data-dist="TODAS">Todas</button>
-          <button class="filter-btn" data-dist="10K">10K</button>
-          <button class="filter-btn" data-dist="21K">21K</button>
-          <button class="filter-btn" data-dist="42K">42K</button>
-        </div>
-      </div>
-
-      <div class="race-list" id="calendar-list">
-        <div class="status-box">Buscando calendário na planilha...</div>
-      </div>
-    </section>
-  </div>
-
-  <div class="modal-backdrop" id="modal-backdrop">
-    <div class="modal">
-      <button class="modal-close" id="modal-close">&times;</button>
-      <div id="modal-content"></div>
-    </div>
-  </div>
-
-  <script>
-    const RESULTS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQCmV2jL8SWQHpjYATAhL4MYUM_SCuM8Fr_pM1ndaq2OJsllJfIAb1gKEx4k9g8AHDJPwyYkNjZSP2N/pub?gid=0&single=true&output=csv";
-    const CALENDAR_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQCmV2jL8SWQHpjYATAhL4MYUM_SCuM8Fr_pM1ndaq2OJsllJfIAb1gKEx4k9g8AHDJPwyYkNjZSP2N/pub?gid=280357963&single=true&output=csv";
-
-    let allRaces = [];
-    let allCalendar = [];
-    let activeTab = "resultados";
-    let activeResultFilter = "TODAS";
-    let activeCalendarFilter = "TODAS";
-
-    function parseCSV(text) {
-      const rows = [];
-      let row = [], val = "", inQuotes = false;
-
-      for (let i = 0; i < text.length; i++) {
-        const c = text[i], next = text[i + 1];
-        if (c === '"' && inQuotes && next === '"') { val += '"'; i++; }
-        else if (c === '"') { inQuotes = !inQuotes; }
-        else if (c === "," && !inQuotes) { row.push(val.trim()); val = ""; }
-        else if ((c === "\n" || c === "\r") && !inQuotes) {
-          if (c === "\r" && next === "\n") i++;
-          row.push(val.trim());
-          if (row.some(cell => cell !== "")) rows.push(row);
-          row = []; val = "";
-        } else { val += c; }
-      }
-      if (val !== "" || row.length > 0) {
-        row.push(val.trim());
-        if (row.some(cell => cell !== "")) rows.push(row);
-      }
-      if (rows.length < 2) return [];
-      const headers = rows[0].map(h => h.toLowerCase().trim());
-      return rows.slice(1).map(cols => {
-        const obj = {};
-        headers.forEach((h, idx) => { obj[h] = cols[idx] ?? ""; });
-        return obj;
-      });
-    }
-
-    function timeToSeconds(t) {
-      if (!t) return Infinity;
-      const parts = t.split(":").map(Number);
-      if (parts.some(isNaN)) return Infinity;
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      return Infinity;
-    }
-
-    function calcPace(timeStr, distStr) {
-      const secs = timeToSeconds(timeStr);
-      const dist = parseFloat(String(distStr).replace(",", "."));
-      if (!isFinite(secs) || !dist || dist <= 0) return "";
-      const paceSecs = Math.round(secs / dist);
-      const m = Math.floor(paceSecs / 60);
-      const s = paceSecs % 60;
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}/km`;
-    }
-
-    function formatDate(dateStr) {
-      if (!dateStr) return "";
-      const parts = dateStr.split("-");
-      if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
-      return dateStr;
-    }
-
-    function daysUntil(dateStr) {
-      if (!dateStr) return "";
-      const target = new Date(dateStr + "T00:00:00");
-      if (isNaN(target)) return "";
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const diff = Math.round((target - today) / (1000 * 60 * 60 * 24));
-      if (diff === 0) return "Hoje";
-      if (diff === 1) return "Amanhã";
-      if (diff > 1) return `Faltam ${diff} dias`;
-      return "Realizada";
-    }
-
-    function updateSummary() {
-      const el = document.getElementById("summary");
-      if (activeTab === "resultados") {
-        const totalKm = allRaces.reduce((acc, r) => {
-          const d = parseFloat(String(r.distancia_km).replace(",", "."));
-          return acc + (isNaN(d) ? 0 : d);
-        }, 0);
-        el.textContent = `${allRaces.length} prova${allRaces.length === 1 ? "" : "s"} • ${totalKm.toFixed(1).replace(".", ",")} km`;
-      } else {
-        const upcoming = allCalendar.filter(c => {
-          const d = new Date((c.data || "") + "T00:00:00");
-          const today = new Date(); today.setHours(0, 0, 0, 0);
-          return !isNaN(d) && d >= today;
-        });
-        el.textContent = `${upcoming.length} prova${upcoming.length === 1 ? "" : "s"} no calendário`;
-      }
-    }
-
-    function renderPRs(races) {
-      const categories = ["5K", "10K", "21K", "42K"];
-      const grid = document.getElementById("pr-grid");
-      grid.innerHTML = categories.map(cat => {
-        const subset = races
-          .filter(r => (r.categoria_distancia || "").toUpperCase() === cat && isFinite(timeToSeconds(r.tempo_liquido)))
-          .sort((a, b) => timeToSeconds(a.tempo_liquido) - timeToSeconds(b.tempo_liquido));
-        const best = subset[0];
-        if (!best) {
-          return `<div class="pr-card"><span class="pr-badge">${cat}</span><div class="pr-time" style="color:var(--muted)">--:--</div><div class="pr-meta">Sem prova registrada</div></div>`;
-        }
-        return `<div class="pr-card"><span class="pr-badge">${cat}</span><div class="pr-time">${best.tempo_liquido}</div><div class="pr-meta" title="${best.nome_prova}">${best.nome_prova}</div><div class="pr-meta">${formatDate(best.data)}</div></div>`;
-      }).join("");
-    }
-
-    function renderRaces() {
-      const query = document.getElementById("search").value.toLowerCase().trim();
-      const list = document.getElementById("race-list");
-      const filtered = allRaces.filter(r => {
-        const matchDist = activeResultFilter === "TODAS" || (r.categoria_distancia || "").toUpperCase() === activeResultFilter;
-        const text = `${r.nome_prova || ""} ${r.cidade || ""}`.toLowerCase();
-        return matchDist && (!query || text.includes(query));
-      });
-
-      if (!filtered.length) {
-        list.innerHTML = `<div class="status-box">Nenhuma prova encontrada com esse filtro.</div>`;
-        return;
-      }
-
-      list.innerHTML = filtered.map(r => {
-        const pace = r.pace_medio ? `${r.pace_medio}/km` : calcPace(r.tempo_liquido, r.distancia_km);
-        return `
-          <div class="race-card">
-            <div>
-              <div class="race-top">
-                <span class="dist-pill">${r.categoria_distancia || (r.distancia_km ? r.distancia_km + " km" : "Prova")}</span>
-                <span class="race-date">${formatDate(r.data)}</span>
-              </div>
-              <div class="race-name">${r.nome_prova || "Sem nome"}</div>
-              <div class="race-city">${r.cidade || ""}</div>
-            </div>
-            <div class="race-right">
-              <div class="race-time">${r.tempo_liquido || r.tempo_bruto || "--:--:--"}</div>
-              ${pace ? `<div class="race-pace">${pace}</div>` : ""}
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      list.querySelectorAll(".race-card").forEach((card, i) => {
-        card.addEventListener("click", () => openModal(filtered[i]));
-      });
-    }
-
-    function renderCalendar() {
-      const list = document.getElementById("calendar-list");
-      if (!CALENDAR_CSV_URL || CALENDAR_CSV_URL.startsWith("COLE_AQUI")) {
-        list.innerHTML = `<div class="status-box">Cole o link CSV da aba <strong>calendario</strong> em <code>CALENDAR_CSV_URL</code> no <code>index.html</code>.</div>`;
-        return;
-      }
-
-      const filtered = allCalendar
-        .filter(c => activeCalendarFilter === "TODAS" || (c.categoria_distancia || "").toUpperCase() === activeCalendarFilter)
-        .sort((a, b) => (a.data || "").localeCompare(b.data || ""));
-
-      if (!filtered.length) {
-        list.innerHTML = `<div class="status-box">Nenhuma prova prevista nesse filtro.</div>`;
-        return;
-      }
-
-      list.innerHTML = filtered.map(c => {
-        const statusLower = (c.status || "").toLowerCase();
-        const statusClass = statusLower.includes("inscrit") ? "status-inscrito" : "status-planejada";
-        const cd = daysUntil(c.data);
-        return `
-          <div class="race-card no-click">
-            <div>
-              <div class="race-top">
-                <span class="dist-pill">${c.categoria_distancia || (c.distancia_km ? c.distancia_km + " km" : "Prova")}</span>
-                ${c.status ? `<span class="status-pill ${statusClass}">${c.status}</span>` : ""}
-                <span class="race-date">${formatDate(c.data)}</span>
-              </div>
-              <div class="race-name">${c.nome_prova || "Sem nome"}</div>
-              <div class="race-city">${c.cidade || ""}</div>
-            </div>
-            <div class="race-right">
-              ${cd ? `<div class="countdown">${cd}</div>` : ""}
-              ${c.meta_tempo ? `<div class="race-pace">Meta: ${c.meta_tempo}</div>` : ""}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function openModal(r) {
-      const pace = r.pace_medio ? `${r.pace_medio}/km` : calcPace(r.tempo_liquido, r.distancia_km);
-      document.getElementById("modal-content").innerHTML = `
-        <h2>${r.nome_prova || "Prova"}</h2>
-        <div class="modal-sub">${formatDate(r.data)} • ${r.cidade || "Local não informado"}</div>
-        <div class="detail-grid">
-          <div class="detail-item"><div class="detail-label">Tempo Líquido</div><div class="detail-value">${r.tempo_liquido || "-"}</div></div>
-          <div class="detail-item"><div class="detail-label">Tempo Bruto</div><div class="detail-value">${r.tempo_bruto || "-"}</div></div>
-          <div class="detail-item"><div class="detail-label">Pace Médio</div><div class="detail-value">${pace || "-"}</div></div>
-          <div class="detail-item"><div class="detail-label">Distância</div><div class="detail-value">${r.distancia_km ? r.distancia_km + " km" : "-"}</div></div>
-          <div class="detail-item"><div class="detail-label">Colocação Geral</div><div class="detail-value">${r.colocacao_geral ? r.colocacao_geral + "º" : "-"}</div></div>
-          <div class="detail-item"><div class="detail-label">Colocação Faixa</div><div class="detail-value">${r.colocacao_categoria ? r.colocacao_categoria + "º" : "-"} ${r.faixa_etaria ? `(${r.faixa_etaria})` : ""}</div></div>
-          <div class="detail-item"><div class="detail-label">Tempo Relógio</div><div class="detail-value">${r.tempo_relogio || "-"}</div></div>
-          <div class="detail-item"><div class="detail-label">Tênis</div><div class="detail-value">${r.tenis || "-"}</div></div>
-        </div>
-        ${r.notas ? `<div class="modal-notes"><strong>Notas:</strong> ${r.notas}</div>` : ""}
-        <div class="modal-links">
-          ${r.link_resultado ? `<a class="btn-link" href="${r.link_resultado}" target="_blank" rel="noopener">Resultado Oficial</a>` : ""}
-          ${r.link_certificado ? `<a class="btn-link secondary" href="${r.link_certificado}" target="_blank" rel="noopener">Certificado</a>` : ""}
-        </div>
-      `;
-      document.getElementById("modal-backdrop").classList.add("open");
-    }
-
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeTab = btn.dataset.tab;
-        document.getElementById("tab-resultados").classList.toggle("hidden", activeTab !== "resultados");
-        document.getElementById("tab-calendario").classList.toggle("hidden", activeTab !== "calendario");
-        updateSummary();
-      });
-    });
-
-    document.getElementById("filters-resultados").addEventListener("click", e => {
-      if (!e.target.classList.contains("filter-btn")) return;
-      document.querySelectorAll("#filters-resultados .filter-btn").forEach(b => b.classList.remove("active"));
-      e.target.classList.add("active");
-      activeResultFilter = e.target.dataset.dist;
-      renderRaces();
-    });
-
-    document.getElementById("filters-calendario").addEventListener("click", e => {
-      if (!e.target.classList.contains("filter-btn")) return;
-      document.querySelectorAll("#filters-calendario .filter-btn").forEach(b => b.classList.remove("active"));
-      e.target.classList.add("active");
-      activeCalendarFilter = e.target.dataset.dist;
-      renderCalendar();
-    });
-
-    document.getElementById("search").addEventListener("input", renderRaces);
-    document.getElementById("modal-close").addEventListener("click", () => document.getElementById("modal-backdrop").classList.remove("open"));
-    document.getElementById("modal-backdrop").addEventListener("click", e => {
-      if (e.target.id === "modal-backdrop") document.getElementById("modal-backdrop").classList.remove("open");
-    });
-
-    async function loadAll() {
-      try {
-        const res = await fetch(RESULTS_CSV_URL);
-        if (res.ok) {
-          allRaces = parseCSV(await res.text()).filter(r => r.nome_prova);
-          allRaces.sort((a, b) => (b.data || "").localeCompare(a.data || ""));
-          renderPRs(allRaces);
-          renderRaces();
-        }
-      } catch {
-        document.getElementById("race-list").innerHTML = `<div class="status-box">Erro ao carregar resultados.</div>`;
-      }
-
-      if (CALENDAR_CSV_URL && !CALENDAR_CSV_URL.startsWith("COLE_AQUI")) {
-        try {
-          const calRes = await fetch(CALENDAR_CSV_URL);
-          if (calRes.ok) {
-            allCalendar = parseCSV(await calRes.text()).filter(c => c.nome_prova);
-            renderCalendar();
-          }
-        } catch {
-          document.getElementById("calendar-list").innerHTML = `<div class="status-box">Erro ao carregar calendário.</div>`;
-        }
-      } else {
-        renderCalendar();
-      }
-
-      updateSummary();
-    }
-
-    loadAll();
-  </script>
-</body>
-</html>
+      width: 40px;
+      height: 40px;
+      border-radius: 
