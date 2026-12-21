@@ -38,7 +38,7 @@
       --gold: #ca8a04;
       --gold-soft: rgba(202, 138, 4, 0.12);
       --green: #16a34a;
-      --green-soft: rgba(22, 163, 74, 0.1);
+      --green-soft: rgba(22, 163, 74, 0.12);
       --blue: #0284c7;
       --blue-soft: rgba(2, 132, 199, 0.1);
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
@@ -93,7 +93,6 @@
 
     .theme-btn:hover { border-color: var(--accent); }
 
-    /* KPI Strip */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -133,7 +132,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Tabs */
     .tabs {
       display: flex;
       gap: 8px;
@@ -171,7 +169,6 @@
       font-weight: 700;
     }
 
-    /* PRs */
     .pr-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -205,7 +202,6 @@
     .pr-time { font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; }
     .pr-meta { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Controls */
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -250,7 +246,6 @@
     .search-input { min-width: 220px; }
     .select-input:focus, .search-input:focus { border-color: var(--accent); }
 
-    /* Race Cards */
     .race-list { display: flex; flex-direction: column; gap: 10px; }
 
     .race-card {
@@ -268,13 +263,14 @@
     }
 
     .race-card.no-click { cursor: default; }
+    .race-card.inscrito-card { border-color: rgba(34, 197, 94, 0.35); }
     .race-card:hover { background: var(--surface-hover); border-color: var(--accent); transform: translateY(-1px); }
 
     .race-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
     .dist-pill { background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
     .pr-tag { background: var(--gold-soft); color: var(--gold); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
     .status-pill { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
-    .status-inscrito { background: var(--green-soft); color: var(--green); }
+    .status-inscrito { background: var(--green-soft); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); }
     .status-planejada { background: var(--blue-soft); color: var(--blue); }
 
     .race-date { color: var(--muted); font-size: 0.82rem; font-weight: 500; }
@@ -297,7 +293,6 @@
 
     .hidden { display: none; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
@@ -346,7 +341,6 @@
       </div>
     </header>
 
-    <!-- KPIs -->
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Provas concluídas</div>
@@ -375,7 +369,6 @@
       <button class="tab-btn" data-tab="calendario">Calendário</button>
     </div>
 
-    <!-- ABA RESULTADOS -->
     <section id="tab-resultados">
       <div class="section-title">Recordes Pessoais (PRs)</div>
       <div class="pr-grid" id="pr-grid"></div>
@@ -401,7 +394,6 @@
       </div>
     </section>
 
-    <!-- ABA CALENDÁRIO -->
     <section id="tab-calendario" class="hidden">
       <div class="controls">
         <div class="filters-group" id="filters-calendario">
@@ -419,7 +411,6 @@
     </section>
   </div>
 
-  <!-- MODAL -->
   <div class="modal-backdrop" id="modal-backdrop">
     <div class="modal">
       <button class="modal-close" id="modal-close">&times;</button>
@@ -439,7 +430,6 @@
     let activeCalendarFilter = "TODAS";
     let activeYear = "TODOS";
 
-    // Tema salvo
     const themeBtn = document.getElementById("theme-toggle");
     if (localStorage.getItem("theme") === "light") {
       document.body.classList.add("light");
@@ -553,7 +543,6 @@
         ? (years.length === 1 ? `Temporada ${years[0]}` : `${years[0]} – ${years[years.length - 1]}`)
         : "Sem datas";
 
-      // Melhor pace
       let bestPace = Infinity, bestPaceRace = null;
       allRaces.forEach(r => {
         const p = r.pace_medio ? timeToSeconds(r.pace_medio) : paceSeconds(r.tempo_liquido, r.distancia_km);
@@ -562,7 +551,6 @@
       document.getElementById("kpi-pace").textContent = isFinite(bestPace) ? formatPace(bestPace) : "--:--";
       document.getElementById("kpi-pace-race").textContent = bestPaceRace ? bestPaceRace.nome_prova : "-";
 
-      // Próxima largada
       const upcoming = allCalendar
         .map(c => ({ ...c, cd: daysUntil(c.data) }))
         .filter(c => c.cd.days >= 0 && isFinite(c.cd.days))
@@ -640,15 +628,22 @@
       }
 
       list.innerHTML = filtered.map(c => {
-        const statusLower = (c.status || "").toLowerCase();
-        const statusClass = statusLower.includes("inscrit") ? "status-inscrito" : "status-planejada";
+        const rawStatus = (c.status || c.inscricao || "").trim();
+        const statusLower = rawStatus.toLowerCase();
+        const isInscrito = ["inscrit", "confirmad", "sim", "pago", "ok", "feito", "realizada"].some(k =>
+          statusLower.includes(k)
+        );
+        const badgeText = isInscrito
+          ? (rawStatus && !["sim", "ok", "feito"].includes(statusLower) ? rawStatus : "Inscrição realizada")
+          : rawStatus;
+        const statusClass = isInscrito ? "status-inscrito" : "status-planejada";
         const cd = daysUntil(c.data);
         return `
-          <div class="race-card no-click">
+          <div class="race-card no-click ${isInscrito ? "inscrito-card" : ""}">
             <div>
               <div class="race-top">
                 <span class="dist-pill">${c.categoria_distancia || (c.distancia_km ? c.distancia_km + " km" : "Prova")}</span>
-                ${c.status ? `<span class="status-pill ${statusClass}">${c.status}</span>` : ""}
+                ${badgeText ? `<span class="status-pill ${statusClass}">${isInscrito ? "✓ " : ""}${badgeText}</span>` : ""}
                 <span class="race-date">${formatDate(c.data)}</span>
               </div>
               <div class="race-name">${c.nome_prova || "Sem nome"}</div>
